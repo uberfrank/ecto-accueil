@@ -10,7 +10,7 @@ Pour chaque photo (.jpg/.jpeg/.png), le script :
   - détecte si c'est une photo 360° (métadonnées XMP GPano ou ratio 2:1) ;
   - écrit une version web (2000 px pour une photo normale, 4096 px de large
     pour une 360°, la limite sûre des navigateurs mobiles) et une vignette ;
-  - régénère `photos.js`, la liste lue par `galerie.html`.
+  - régénère `photos.js`, la liste lue par `evenement-photos.html`.
 
 L'ordre de la galerie suit l'ordre alphabétique des fichiers. Pour forcer
 le type d'une photo, ajoutez « -360 » ou « -plat » à la fin de son nom.

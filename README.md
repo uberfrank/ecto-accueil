@@ -11,7 +11,7 @@ Site web statique (HTML + CSS, aucune dépendance de build) présentant les docu
 | `devenir-membre.html` | Devenir membre (ébauche) |
 | `location-residents.html` | Politique de location pour les résidents (ébauche) |
 | `evenements-communautaires.html` | Politique d'événements communautaires – Été 2026 |
-| `galerie.html` | Galerie photo, avec vues 360° interactives (Pannellum) |
+| `evenement-photos.html` | Galerie photo, avec vues 360° interactives (Pannellum) |
 
 Styles partagés : `assets/style.css`. Logo : `assets/logo-ecto.jpg`.
 
