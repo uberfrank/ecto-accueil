@@ -11,6 +11,7 @@ Site web statique (HTML + CSS, aucune dépendance de build) présentant les docu
 | `devenir-membre.html` | Devenir membre (ébauche) |
 | `location-residents.html` | Politique de location pour les résidents (ébauche) |
 | `evenements-communautaires.html` | Politique d'événements communautaires – Été 2026 |
+| `evenement-photos.html` | Galerie photo, avec vues 360° interactives (Pannellum) |
 
 Styles partagés : `assets/style.css`. Logo : `assets/logo-ecto.jpg`.
 
@@ -42,3 +43,15 @@ Pour GitHub Pages : *Settings → Pages → Deploy from a branch*, choisir la br
 Chaque page est un fichier HTML autonome. Le menu de navigation est répété dans chaque page :
 si vous ajoutez une page, ajoutez aussi son lien dans le `<nav>` de toutes les autres.
 
+
+## Galerie photo
+
+Les photos affichées sont dans `assets/photos/` (versions web + vignettes) et listées dans `assets/photos/photos.js`.
+
+Pour ajouter ou remplacer des photos :
+
+1. Mettre les originaux dans `photos-originales/` (ce dossier n'est pas versionné).
+2. Lancer `python3 tools/preparer-photos.py` (nécessite Pillow).
+
+Le script détecte les photos 360° (format 2:1 ou métadonnées panoramiques) ; ajouter `-360` ou `-plat` à la fin d'un nom de fichier force le type.
+Les légendes se modifient dans `assets/photos/photos.js` (champ `legende`) et sont conservées lors d'un nouveau passage du script.
