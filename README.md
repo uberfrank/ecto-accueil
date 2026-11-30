@@ -9,6 +9,7 @@ Site web statique (HTML + CSS, aucune dépendance de build) présentant les docu
 | `guide-accueil.html` | Guide de l'accueil – v2.2 |
 | `credits-benevolat.html` | Crédits bénévolat |
 | `devenir-membre.html` | Devenir membre (ébauche) |
+| `conseil-administration.html` | Rôles et responsabilités du conseil d'administration (ébauche) |
 | `location-residents.html` | Politique de location pour les résidents (ébauche) |
 | `evenements-communautaires.html` | Politique d'événements communautaires – Été 2026 |
 
