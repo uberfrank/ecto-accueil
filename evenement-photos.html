@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECTO — Galerie photo</title>
+  <meta name="description" content="Photos des espaces d'ECTO, espace de travail coopératif, dont des vues 360° interactives.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html" aria-label="ECTO — liens"><img src="assets/logo-ecto.jpg" alt="ECTO — Espace de travail coopératif" width="145" height="34"></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+      <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
+        <ul>
+          <li><a href="index.html">← Liens</a></li>
+          <li><a href="documentation.html">Documentation</a></li>
+          <li><a href="guide-accueil.html">Guide de l'accueil</a></li>
+          <li><a href="credits-benevolat.html">Crédits bénévolat</a></li>
+          <li><a href="devenir-membre.html">Devenir membre</a></li>
+          <li><a href="location-residents.html">Location résidents</a></li>
+          <li><a href="evenements-communautaires.html">Événements</a></li>
+          <li><a href="evenement-photos.html" aria-current="page">Galerie</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+<header class="page-head wrap">
+  <p class="eyebrow">Nos espaces</p>
+  <h1>Galerie photo</h1>
+  <p class="lead">Un aperçu des espaces d'ECTO. Cliquez sur une photo pour l'agrandir.</p>
+  <p class="gallery-legend meta"><span class="badge-360"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4"/><path d="M12 2a10 10 0 0 1 0 20"/></svg>360°</span> Vue interactive : faites glisser pour regarder tout autour.</p>
+</header>
+
+<main class="wrap">
+  <div class="gallery" id="gallery"></div>
+  <noscript><p class="gallery-empty">La galerie nécessite JavaScript.</p></noscript>
+</main>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Photo agrandie">
+    <button class="lightbox-btn lightbox-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <button class="lightbox-btn lightbox-prev" type="button" aria-label="Photo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="lightbox-btn lightbox-next" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    <div class="lightbox-stage" id="lightbox-stage"></div>
+    <p class="lightbox-bar" id="lightbox-bar"></p>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>ECTO · Espace de travail coopératif</span>
+      <span><a href="https://www.ecto.coop">www.ecto.coop</a> · <a href="mailto:info@ecto.coop">info@ecto.coop</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/photos/photos.js"></script>
+  <script>
+    (function () {
+      var btn = document.querySelector('.nav-toggle');
+      var nav = document.getElementById('site-nav');
+      btn.addEventListener('click', function () {
+        var open = nav.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var DOSSIER = 'assets/photos/';
+      var PANNELLUM = 'https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/';
+      var ICONE_360 = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="4"/><path d="M12 2a10 10 0 0 1 0 20"/></svg>';
+
+      var photos = window.ECTO_PHOTOS || [];
+      var grille = document.getElementById('gallery');
+      var boite = document.getElementById('lightbox');
+      var scene = document.getElementById('lightbox-stage');
+      var barre = document.getElementById('lightbox-bar');
+      var courant = 0;
+      var visionneuse = null;
+      var chargementPano = null;
+
+      if (!photos.length) {
+        grille.outerHTML = '<p class="gallery-empty">Les photos arrivent bientôt.</p>';
+        return;
+      }
+
+      function texteAlt(p, i) {
+        return p.legende || ((p.type === '360' ? 'Vue 360° ' : 'Photo ') + "des espaces d'ECTO (" + (i + 1) + ' sur ' + photos.length + ')');
+      }
+
+      photos.forEach(function (p, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'gallery-item' + (p.type === '360' ? ' is-360' : '');
+        b.setAttribute('aria-label', texteAlt(p, i) + ' — agrandir');
+        var img = document.createElement('img');
+        img.src = DOSSIER + p.vignette;
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        b.appendChild(img);
+        if (p.type === '360') {
+          var badge = document.createElement('span');
+          badge.className = 'badge-360';
+          badge.innerHTML = ICONE_360 + '360°';
+          b.appendChild(badge);
+        }
+        b.addEventListener('click', function () { ouvrir(i); });
+        grille.appendChild(b);
+      });
+
+      function chargerPannellum() {
+        if (window.pannellum) return Promise.resolve();
+        if (chargementPano) return chargementPano;
+        chargementPano = new Promise(function (ok, erreur) {
+          var css = document.createElement('link');
+          css.rel = 'stylesheet';
+          css.href = PANNELLUM + 'pannellum.css';
+          document.head.appendChild(css);
+          var js = document.createElement('script');
+          js.src = PANNELLUM + 'pannellum.js';
+          js.onload = ok;
+          js.onerror = function () { chargementPano = null; erreur(); };
+          document.head.appendChild(js);
+        });
+        return chargementPano;
+      }
+
+      function viderScene() {
+        if (visionneuse) { visionneuse.destroy(); visionneuse = null; }
+        scene.innerHTML = '';
+      }
+
+      function afficher(i) {
+        courant = (i + photos.length) % photos.length;
+        var p = photos[courant];
+        viderScene();
+        var position = (courant + 1) + ' / ' + photos.length;
+        barre.textContent = (p.legende ? p.legende + ' · ' : '') +
+          (p.type === '360' ? 'Faites glisser pour regarder autour · ' : '') + position;
+
+        if (p.type !== '360') {
+          var img = document.createElement('img');
+          img.src = DOSSIER + p.fichier;
+          img.alt = texteAlt(p, courant);
+          img.width = p.largeur;
+          img.height = p.hauteur;
+          scene.appendChild(img);
+          return;
+        }
+
+        var conteneur = document.createElement('div');
+        conteneur.className = 'lightbox-pano';
+        conteneur.id = 'pano-' + p.id;
+        conteneur.setAttribute('role', 'img');
+        conteneur.setAttribute('aria-label', texteAlt(p, courant));
+        scene.appendChild(conteneur);
+        var cible = courant;
+        chargerPannellum().then(function () {
+          if (cible !== courant || !boite.open) return;
+          visionneuse = window.pannellum.viewer(conteneur, {
+            type: 'equirectangular',
+            panorama: DOSSIER + p.fichier,
+            preview: DOSSIER + p.vignette,
+            autoLoad: true,
+            autoRotate: -2,
+            autoRotateInactivityDelay: 4000,
+            showZoomCtrl: true,
+            showFullscreenCtrl: true,
+            hfov: 100,
+            strings: {
+              loadingLabel: 'Chargement…',
+              bylineLabel: 'par %s',
+              loadButtonLabel: 'Cliquez pour<br>charger la vue 360°',
+              genericWebGLError: 'Votre navigateur ne permet pas d’afficher les vues 360°.',
+              iOS8WebGLError: 'Votre navigateur ne permet pas d’afficher les vues 360°.',
+              textureSizeError: 'Cette photo est trop grande pour votre appareil.',
+              unknownError: 'Impossible de charger la vue 360°.'
+            }
+          });
+        }, function () {
+          var img = document.createElement('img');
+          img.src = DOSSIER + p.fichier;
+          img.alt = texteAlt(p, courant);
+          if (cible !== courant || !conteneur.parentNode) return;
+          scene.replaceChild(img, conteneur);
+          barre.textContent = 'Vue 360° indisponible hors ligne : affichage à plat · ' + position;
+        });
+      }
+
+      function ouvrir(i) {
+        if (typeof boite.showModal === 'function') boite.showModal();
+        else boite.setAttribute('open', '');
+        afficher(i);
+      }
+
+      boite.querySelector('.lightbox-close').addEventListener('click', function () { boite.close(); });
+      boite.querySelector('.lightbox-prev').addEventListener('click', function () { afficher(courant - 1); });
+      boite.querySelector('.lightbox-next').addEventListener('click', function () { afficher(courant + 1); });
+      boite.addEventListener('close', function () {
+        viderScene();
+        var vignette = grille.children[courant];
+        if (vignette) vignette.focus();
+      });
+      boite.addEventListener('keydown', function (e) {
+        // Dans une vue 360°, les flèches servent à regarder autour.
+        if (scene.contains(e.target) && visionneuse) return;
+        if (e.key === 'ArrowLeft') afficher(courant - 1);
+        if (e.key === 'ArrowRight') afficher(courant + 1);
+      });
+    })();
+  </script>
+</body>
+</html>
