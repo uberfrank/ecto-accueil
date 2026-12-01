@@ -534,7 +534,7 @@ a.link.small:hover { background: var(--ecto-bleu-clair); border-color: var(--ect
 /* ---------- Galerie photo ---------- */
 .gallery {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 12px;
   margin: 32px auto 56px;
 }
