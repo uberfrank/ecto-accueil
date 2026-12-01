@@ -43,11 +43,14 @@
 </main>
 
   <dialog class="lightbox" id="lightbox" aria-label="Photo agrandie">
-    <button class="lightbox-btn lightbox-close" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="lightbox-top">
+      <span id="lightbox-count" aria-live="polite"></span>
+      <button class="lightbox-btn lightbox-close" type="button" aria-label="Fermer (Échap)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     <button class="lightbox-btn lightbox-prev" type="button" aria-label="Photo précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <button class="lightbox-btn lightbox-next" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
     <div class="lightbox-stage" id="lightbox-stage"></div>
-    <p class="lightbox-bar" id="lightbox-bar"></p>
+    <button class="lightbox-btn lightbox-next" type="button" aria-label="Photo suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    <p class="lightbox-caption" id="lightbox-caption"></p>
   </dialog>
 
   <footer class="site-footer">
@@ -78,7 +81,8 @@
       var grille = document.getElementById('gallery');
       var boite = document.getElementById('lightbox');
       var scene = document.getElementById('lightbox-stage');
-      var barre = document.getElementById('lightbox-bar');
+      var compteur = document.getElementById('lightbox-count');
+      var barre = document.getElementById('lightbox-caption');
       var courant = 0;
       var visionneuse = null;
       var chargementPano = null;
@@ -140,15 +144,16 @@
         var p = photos[courant];
         viderScene();
         var position = (courant + 1) + ' / ' + photos.length;
-        barre.textContent = (p.legende ? p.legende + ' · ' : '') +
-          (p.type === '360' ? 'Faites glisser pour regarder autour · ' : '') + position;
+        compteur.textContent = position;
+        barre.textContent = p.legende || (p.type === '360' ? 'Vue 360° — faites glisser pour regarder autour' : '');
+        precharger(courant + 1);
+        precharger(courant - 1);
 
         if (p.type !== '360') {
           var img = document.createElement('img');
           img.src = DOSSIER + p.fichier;
           img.alt = texteAlt(p, courant);
-          img.width = p.largeur;
-          img.height = p.hauteur;
+          img.draggable = false;
           scene.appendChild(img);
           return;
         }
@@ -188,9 +193,27 @@
           img.alt = texteAlt(p, courant);
           if (cible !== courant || !conteneur.parentNode) return;
           scene.replaceChild(img, conteneur);
-          barre.textContent = 'Vue 360° indisponible hors ligne : affichage à plat · ' + position;
+          barre.textContent = 'Vue 360° indisponible : affichage à plat';
         });
       }
+
+      function precharger(i) {
+        var p = photos[(i + photos.length) % photos.length];
+        if (p.type !== '360') (new Image()).src = DOSSIER + p.fichier;
+      }
+
+      // Balayage gauche/droite sur les photos normales (téléphone).
+      var depart = null;
+      scene.addEventListener('pointerdown', function (e) {
+        depart = visionneuse ? null : { x: e.clientX, y: e.clientY };
+      });
+      scene.addEventListener('pointerup', function (e) {
+        if (!depart) return;
+        var dx = e.clientX - depart.x, dy = e.clientY - depart.y;
+        depart = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) afficher(courant + (dx < 0 ? 1 : -1));
+      });
+      scene.addEventListener('pointercancel', function () { depart = null; });
 
       function ouvrir(i) {
         if (typeof boite.showModal === 'function') boite.showModal();

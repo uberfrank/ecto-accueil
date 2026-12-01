@@ -12,7 +12,9 @@ Pour chaque photo (.jpg/.jpeg/.png), le script :
     pour une 360°, la limite sûre des navigateurs mobiles) et une vignette ;
   - régénère `photos.js`, la liste lue par `evenement-photos.html`.
 
-L'ordre de la galerie suit l'ordre alphabétique des fichiers. Pour forcer
+L'ordre de la galerie est celui de `photos.js` (modifiable à la main) ; les
+nouvelles photos sont ajoutées à la fin, par ordre alphabétique. Pour retirer
+une photo, supprimez son original et relancez le script. Pour forcer
 le type d'une photo, ajoutez « -360 » ou « -plat » à la fin de son nom.
 Les légendes déjà saisies dans `photos.js` sont conservées.
 """
@@ -72,10 +74,15 @@ def main():
         texte = manifeste.read_text(encoding="utf-8")
         donnees = json.loads(texte[texte.index("["): texte.rindex("]") + 1])
         legendes = {p["id"]: p.get("legende", "") for p in donnees}
+    ordre = {identifiant: i for i, identifiant in enumerate(legendes)}
 
+    def identifiant_de(chemin):
+        return slug(re.sub(r"-(360|plat)$", "", chemin.stem, flags=re.I))
+
+    # Les photos déjà listées gardent leur place ; les nouvelles vont à la fin.
     fichiers = sorted(
-        p for p in SOURCE.iterdir()
-        if p.suffix.lower() in {".jpg", ".jpeg", ".png"}
+        (p for p in SOURCE.iterdir() if p.suffix.lower() in {".jpg", ".jpeg", ".png"}),
+        key=lambda p: (ordre.get(identifiant_de(p), len(ordre)), p.name.lower()),
     )
     photos = []
     for chemin in fichiers:
@@ -84,7 +91,7 @@ def main():
             image = ImageOps.exif_transpose(brute).convert("RGB")
             if xmp_present:
                 image.info["xmp"] = xmp_present
-        identifiant = slug(re.sub(r"-(360|plat)$", "", chemin.stem, flags=re.I))
+        identifiant = identifiant_de(chemin)
         panoramique = est_360(chemin, image)
         nom = f"{identifiant}.jpg"
         if panoramique:
@@ -106,6 +113,12 @@ def main():
             "legende": legendes.get(identifiant, ""),
         })
         print(f"{'360°' if panoramique else 'plat'}  {chemin.name} -> {nom} ({largeur}×{hauteur})")
+
+    gardes = {p["id"] for p in photos}
+    for vieux in ordre:
+        if vieux not in gardes:
+            for f in (SORTIE / f"{vieux}.jpg", SORTIE / f"{vieux}-vignette.jpg"):
+                f.unlink(missing_ok=True)
 
     manifeste.write_text(
         "// Généré par tools/preparer-photos.py — les légendes peuvent être modifiées à la main.\n"
