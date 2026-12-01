@@ -28,11 +28,20 @@ window.ECTO_PHOTOS = [
     "legende": ""
   },
   {
-    "id": "ecto-9",
-    "fichier": "ecto-9.jpg",
-    "vignette": "ecto-9-vignette.jpg",
+    "id": "dji-0028",
+    "fichier": "dji-0028.jpg",
+    "vignette": "dji-0028-vignette.jpg",
     "largeur": 2000,
     "hauteur": 1500,
+    "type": "plat",
+    "legende": ""
+  },
+  {
+    "id": "whatsapp-2025-06-09-13-40-03-2",
+    "fichier": "whatsapp-2025-06-09-13-40-03-2.jpg",
+    "vignette": "whatsapp-2025-06-09-13-40-03-2-vignette.jpg",
+    "largeur": 1500,
+    "hauteur": 2000,
     "type": "plat",
     "legende": ""
   },
